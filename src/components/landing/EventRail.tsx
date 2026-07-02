@@ -102,7 +102,7 @@ export function EventRail() {
 
     const autoClose = window.setTimeout(() => {
       dismissIntro();
-    }, 2600);
+    }, 3600);
 
     return () => {
       window.clearTimeout(autoClose);
@@ -145,14 +145,6 @@ export function EventRail() {
 
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.3)_44%,rgba(0,0,0,0.72)_100%)]" />
 
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/celestia-logo.png"
-              alt="Celestia"
-              className="w-[min(78vw,420px)] object-contain opacity-95 drop-shadow-[0_8px_22px_rgba(0,0,0,0.7)]"
-            />
-          </div>
         </div>
       )}
 
