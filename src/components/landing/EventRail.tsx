@@ -100,30 +100,30 @@ export function EventRail() {
       </div>
 
       {/* Rail */}
-      <div className="mt-6 pb-16">
-        <div className="px-6 pb-3.5 font-body text-xs uppercase tracking-[0.2em] text-smoke">
-          Upcoming nights
-        </div>
-        <div className="flex snap-x snap-mandatory gap-[18px] overflow-x-auto px-6 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {events.map((ev, i) => (
-            <EventCard key={ev.id} event={ev} index={i} />
-          ))}
-        </div>
-
+      <div className="mt-6 flex flex-col pb-16">
         {/* Matterport scan */}
-        <div className="mt-6 px-4 md:px-6">
+        <div className="order-1 px-4 md:order-3 md:mt-6 md:px-6">
           <div className="mx-auto w-full max-w-[980px] overflow-hidden rounded-2xl border border-white/15 bg-espresso/55 shadow-[0_18px_44px_rgba(0,0,0,0.32)] backdrop-blur-sm">
             <div className="aspect-[16/9] w-full">
               <iframe
                 title="Celestia Matterport Tour"
-                src="https://my.matterport.com/show/?m=MoZeGsdU3Rx"
+                src="https://my.matterport.com/show/?m=MoZeGsdU3Rx&play=1&qs=1&brand=0&title=0"
                 className="h-full w-full border-0"
-                allow="fullscreen; xr-spatial-tracking"
+                allow="autoplay; fullscreen; xr-spatial-tracking"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
           </div>
+        </div>
+
+        <div className="order-2 mt-6 px-6 pb-3.5 font-body text-xs uppercase tracking-[0.2em] text-smoke md:order-1 md:mt-0">
+          Upcoming nights
+        </div>
+        <div className="order-3 flex snap-x snap-mandatory gap-[18px] overflow-x-auto px-6 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:order-2">
+          {events.map((ev, i) => (
+            <EventCard key={ev.id} event={ev} index={i} />
+          ))}
         </div>
       </div>
     </div>

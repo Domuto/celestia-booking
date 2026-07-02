@@ -3,31 +3,41 @@ import "./globals.css";
 
 const siteOrigin =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://celestia-table-booking.vercel.app");
+
+const shareImage = `${siteOrigin}/imh.png`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: "Celestia — Reserve a Table",
   description:
     "Explore the venue in 3D and reserve your section for the night.",
+  alternates: {
+    canonical: siteOrigin,
+  },
   openGraph: {
+    url: siteOrigin,
+    siteName: "Celestia",
     title: "Celestia — Reserve a Table",
     description: "Explore the venue in 3D and reserve your section for the night.",
     type: "website",
     images: [
       {
-        url: "/imh.png",
-        width: 1200,
-        height: 630,
+        url: shareImage,
+        width: 1260,
+        height: 1252,
         alt: "Celestia VIP terrace booking",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
+    site: "@celestia",
     title: "Celestia — Reserve a Table",
     description: "Explore the venue in 3D and reserve your section for the night.",
-    images: ["/imh.png"],
+    images: [shareImage],
   },
 };
 

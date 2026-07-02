@@ -54,7 +54,7 @@ export default function EventFloorPage() {
           </button>
         </div>
       </div>
-      <SectionPanel />
+      <SectionPanel mediaMode={pickerMode === "3d" ? "panoramas" : "photos"} />
 
       {pickerMode === "3d" && (
         <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 text-center">

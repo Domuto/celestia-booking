@@ -25,6 +25,35 @@ import { VenueSection } from "@/types/booking";
  */
 export const VENUE_NAME = "CELESTIA";
 
+const SECTION_PHOTOS = [
+  "/venue/original/Celestia-Photo-1.jpg",
+  "/venue/original/Celestia-Photo-2.jpg",
+  "/venue/original/Celestia-Photo-3.jpg",
+  "/venue/original/Celestia-Photo-4.jpg",
+  "/venue/original/Celestia-Photo-5.jpg",
+  "/venue/original/Celestia-Photo-7.jpg",
+  "/venue/original/Celestia-Photo-8.jpg",
+  "/venue/original/Celestia-Photo-9.jpg",
+  "/venue/original/Celestia-Photo-10.jpg",
+  "/venue/original/Celestia-Photo-12.jpg",
+  "/venue/original/Celestia-Photo-13.jpg",
+];
+
+const SECTION_PANORAMAS = [
+  "/venue/original/07012026_223920.jpg",
+  "/venue/original/07012026_224331.jpg",
+  "/venue/original/07012026_224350.jpg",
+  "/venue/original/07012026_230755.jpg",
+  "/venue/original/07012026_230912.jpg",
+  "/venue/original/07012026_231123.jpg",
+  "/venue/original/07012026_231528.jpg",
+  "/venue/original/07012026_231718.jpg",
+  "/venue/original/07012026_231905.jpg",
+  "/venue/original/07012026_231950.jpg",
+  "/venue/original/07012026_232043.jpg",
+  "/venue/original/07012026_232124.jpg",
+];
+
 export const sections: VenueSection[] = [
   // ── DJ Booth tables — L-shaped sectionals flanking the booth ──
   {
@@ -38,7 +67,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: -6.5, y: 0.9, z: -7.6 }, size: { x: 3.6, y: 1.9, z: 3.4 } },
     description:
       "Left of the DJ booth against the glass railing — the biggest L-shaped sectional in the house, right on top of the music.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "db2",
@@ -51,7 +81,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: 6.5, y: 0.9, z: -7.6 }, size: { x: 3.6, y: 1.9, z: 3.4 } },
     description:
       "Right of the DJ booth against the glass railing — a full L-shaped sectional with the best sightline to the decks.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
 
   // ── Canopy Middle — couch + two chairs, premier canopy area ──
@@ -66,7 +97,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: -7.5, y: 0.8, z: -3.4 }, size: { x: 3.4, y: 1.7, z: 3.0 } },
     description:
       "Premier canopy on the left: a plush couch plus two chairs behind the planter divider, overlooking the dance floor.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "m2",
@@ -79,7 +111,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: 7.5, y: 0.8, z: -3.4 }, size: { x: 3.4, y: 1.7, z: 3.0 } },
     description:
       "Premier canopy on the right: a plush couch plus two chairs behind the planter divider, overlooking the dance floor.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
 
   // ── Canopy End — couch + two chairs, edge of the canopy ───────
@@ -94,7 +127,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: -7.5, y: 0.8, z: 0.6 }, size: { x: 3.4, y: 1.7, z: 3.0 } },
     description:
       "Left canopy end table — a couch and two chairs opening onto the dance floor and the canopy entrance.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "e2",
@@ -107,7 +141,8 @@ export const sections: VenueSection[] = [
     hitbox: { position: { x: 7.5, y: 0.8, z: 0.6 }, size: { x: 3.4, y: 1.7, z: 3.0 } },
     description:
       "Right canopy end table — a couch and two chairs opening onto the dance floor and the canopy entrance.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
 
   // ── High Tops — cocktail pedestals across the middle ──────────
@@ -121,7 +156,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: -5.4, y: 1.95, z: 4.2 },
     hitbox: { position: { x: -5.4, y: 0.75, z: 4.2 }, size: { x: 1.6, y: 1.7, z: 1.6 } },
     description: "Candle-lit high-top by the canopy entrance — standing room for five.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "ht2",
@@ -133,7 +169,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: -1.8, y: 1.95, z: 4.2 },
     hitbox: { position: { x: -1.8, y: 0.75, z: 4.2 }, size: { x: 1.6, y: 1.7, z: 1.6 } },
     description: "Centre-left high-top, steps from the dance floor.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "ht3",
@@ -145,7 +182,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: 1.8, y: 1.95, z: 4.2 },
     hitbox: { position: { x: 1.8, y: 0.75, z: 4.2 }, size: { x: 1.6, y: 1.7, z: 1.6 } },
     description: "Centre-right high-top, steps from the dance floor.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "ht4",
@@ -157,7 +195,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: 5.4, y: 1.95, z: 4.2 },
     hitbox: { position: { x: 5.4, y: 0.75, z: 4.2 }, size: { x: 1.6, y: 1.7, z: 1.6 } },
     description: "Candle-lit high-top by the canopy entrance — standing room for five.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
 
   // ── Backside — two-tops along the open-terrace sofa ───────────
@@ -171,7 +210,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: -5.0, y: 1.5, z: 7.9 },
     hitbox: { position: { x: -5.0, y: 0.55, z: 7.9 }, size: { x: 1.9, y: 1.3, z: 1.7 } },
     description: "Open-terrace two-top on the shared sofa run — relaxed and social.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "bt2",
@@ -183,7 +223,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: -1.7, y: 1.5, z: 7.9 },
     hitbox: { position: { x: -1.7, y: 0.55, z: 7.9 }, size: { x: 1.9, y: 1.3, z: 1.7 } },
     description: "Open-terrace two-top on the shared sofa run — relaxed and social.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "bt3",
@@ -195,7 +236,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: 1.7, y: 1.5, z: 7.9 },
     hitbox: { position: { x: 1.7, y: 0.55, z: 7.9 }, size: { x: 1.9, y: 1.3, z: 1.7 } },
     description: "Open-terrace table on the shared sofa run — relaxed and social.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
   {
     id: "bt4",
@@ -207,7 +249,8 @@ export const sections: VenueSection[] = [
     labelPosition: { x: 5.0, y: 1.5, z: 7.9 },
     hitbox: { position: { x: 5.0, y: 0.55, z: 7.9 }, size: { x: 1.9, y: 1.3, z: 1.7 } },
     description: "Open-terrace two-top on the shared sofa run — relaxed and social.",
-    photos: [],
+    photos: SECTION_PHOTOS,
+    panoramas: SECTION_PANORAMAS,
   },
 ];
 

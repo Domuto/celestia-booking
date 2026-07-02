@@ -662,12 +662,13 @@ document.getElementById('pBtn').onclick=()=>{
 };
 
 /* ============ CAMERA CONTROLS ============ */
-const cur={az:.55,pol:.32,rad:150};
-const goal={az:0,pol:.97,rad:66};
+const IS_MOBILE=window.matchMedia('(max-width: 768px)').matches;
+const cur={az:.55,pol:.32,rad:IS_MOBILE?170:150};
+const goal={az:0,pol:.97,rad:IS_MOBILE?78:66};
 const btn3d=document.getElementById('btn3d'),btnTop=document.getElementById('btnTop');
 function setView(v){
-  if(v==='top'){goal.az=0;goal.pol=.1;goal.rad=82;btnTop.classList.add('on');btn3d.classList.remove('on');}
-  else{goal.az=0;goal.pol=.97;goal.rad=66;btn3d.classList.add('on');btnTop.classList.remove('on');}
+  if(v==='top'){goal.az=0;goal.pol=.1;goal.rad=IS_MOBILE?94:82;btnTop.classList.add('on');btn3d.classList.remove('on');}
+  else{goal.az=0;goal.pol=.97;goal.rad=IS_MOBILE?78:66;btn3d.classList.add('on');btnTop.classList.remove('on');}
 }
 btn3d.onclick=()=>setView('3d');
 btnTop.onclick=()=>setView('top');

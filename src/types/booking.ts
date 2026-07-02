@@ -38,6 +38,8 @@ export interface VenueSection {
   description: string;
   /** Paths under /public, e.g. "/venue/images/booth-1.jpg". Missing files show a styled placeholder. */
   photos: string[];
+  /** Optional panorama images shown when browsing via the 3D model picker. */
+  panoramas?: string[];
 }
 
 export const CATEGORY_META: Record<
