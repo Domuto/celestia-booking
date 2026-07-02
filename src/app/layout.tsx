@@ -3,9 +3,7 @@ import "./globals.css";
 
 const siteOrigin =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://celestia-table-booking.vercel.app");
+  "https://celestia-table-booking.vercel.app";
 
 const shareImage = `${siteOrigin}/imh.png`;
 
