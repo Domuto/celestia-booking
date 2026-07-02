@@ -1,0 +1,6 @@
+After repairing the scan in Blender (fill small holes, delete floating
+debris, optionally decimate), export it here named exactly:
+
+  venue-clean.glb
+
+The site prefers this file over the raw scan automatically.

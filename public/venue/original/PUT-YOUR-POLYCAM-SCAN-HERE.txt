@@ -1,0 +1,11 @@
+Place your raw Polycam export here, named exactly:
+
+  venue-scan.glb
+
+Export tips from Polycam:
+  - Format: GLTF/GLB (binary .glb)
+  - Quality: Medium is usually plenty — Full-res scans are heavy on mobile
+  - Include textures (baked color)
+
+The site loads this file automatically if no cleaned model exists yet.
+Run `npm run inspect-model` afterward for a health report on the mesh.

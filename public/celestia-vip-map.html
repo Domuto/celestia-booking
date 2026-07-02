@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celestia at Terrace — VIP Table Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EFE9DF; --copper:#B0684A; --gold:#C9A469; --ink:#26221E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    font-family:'Montserrat','Trebuchet MS',sans-serif;
+    color:var(--ink);
+    padding:20px 0 120px;
+  }
+  .hint{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:#8A8172;
+    margin:0 16px 14px;
+  }
+  .poster{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 12px;
+  }
+  .poster svg{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:10px;
+    box-shadow:0 24px 60px rgba(40,32,22,.28);
+  }
+
+  /* ---- interactive states ---- */
+  .zone{cursor:pointer}
+  .zone .trim, .zone .ring, .zone .plaque{transition:filter .18s ease, stroke .18s ease, opacity .18s ease}
+  .zone:hover .trim{stroke:#EBC77E;filter:url(#gGlow2)}
+  .zone:hover .ring{opacity:1}
+  .zone.sel .trim{stroke:#F3D18A;filter:url(#gGlow2)}
+  .zone.sel .ring{opacity:1;stroke:#F3D18A}
+  .zone.sel .plaque{stroke:#D9B36A;stroke-width:2}
+  .zone.sold{opacity:.42;pointer-events:none}
+
+  /* ---- booking sheet ---- */
+  .sheet{
+    position:fixed;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%);
+    width:min(520px, calc(100% - 28px));
+    background:#16130F;
+    border:1px solid var(--gold);
+    border-radius:14px;
+    padding:18px 20px 16px;
+    color:#EDE4D3;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    z-index:50;
+  }
+  .sheet[hidden]{display:none}
+  .sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sheet-type{
+    font-size:10px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin-bottom:4px;
+  }
+  .sheet-name{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:30px;font-weight:600;line-height:1;color:#F3EADA;
+  }
+  .sheet-meta{font-size:12.5px;color:#C9BEA9;margin-top:6px;letter-spacing:.5px}
+  .sheet-desc{font-size:12.5px;line-height:1.55;color:#A99D87;margin:12px 0 14px}
+  .sheet .x{
+    background:none;border:0;color:#8B8171;font-size:22px;line-height:1;
+    cursor:pointer;padding:2px 6px;
+  }
+  .sheet .x:hover{color:#EDE4D3}
+  .sheet-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-gold,.btn-ghost{
+    font-family:'Montserrat',sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    border-radius:8px;padding:11px 18px;cursor:pointer;
+  }
+  .btn-gold{background:var(--gold);color:#171310;border:1px solid var(--gold)}
+  .btn-gold:hover{background:#DDB878}
+  .btn-ghost{background:transparent;color:#CFC5B2;border:1px solid #57503F}
+  .btn-ghost:hover{border-color:#8B8171}
+
+  .toast{
+    position:fixed;top:16px;left:50%;transform:translateX(-50%);
+    background:#232019;border:1px solid var(--gold);color:#F0E7D5;
+    font-size:12px;letter-spacing:.5px;padding:11px 18px;border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:60;max-width:calc(100% - 32px);
+    text-align:center;
+  }
+  .toast[hidden]{display:none}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<p class="hint">Tap any table to see capacity, minimum &amp; request it</p>
+
+<div class="poster">
+<svg viewBox="0 0 1000 1904" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Celestia at Terrace VIP table map">
+
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="32%" r="85%">
+      <stop offset="0%" stop-color="#EBE3D6"/>
+      <stop offset="70%" stop-color="#E4DBCC"/>
+      <stop offset="100%" stop-color="#DCD1BF"/>
+    </radialGradient>
+
+    <filter id="gGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#DDB878" flood-opacity=".85"/>
+    </filter>
+    <filter id="gGlow2" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#F0CC85" flood-opacity="1"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="11" flood-color="#E8BE72" flood-opacity=".7"/>
+    </filter>
+    <filter id="fGlow" x="-300%" y="-300%" width="700%" height="700%">
+      <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#FFA53F" flood-opacity=".9"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity=".22"/>
+    </filter>
+
+    <!-- candle -->
+    <g id="candle">
+      <circle r="4.5" fill="#EFE2CB"/>
+      <circle r="2.6" cy="-1" fill="#FFB050" filter="url(#fGlow)"/>
+      <circle r="1.1" cy="-1.5" fill="#FFE7AE"/>
+    </g>
+
+    <!-- round cocktail table -->
+    <g id="ctable">
+      <circle r="27" fill="#191714" stroke="#312D26" stroke-width="1.5" filter="url(#soft)"/>
+      <circle r="21" fill="none" stroke="#000000" stroke-opacity=".3"/>
+      <use href="#candle"/>
+    </g>
+
+    <!-- square terrace table -->
+    <g id="stable">
+      <rect x="-32" y="-32" width="64" height="64" rx="10" fill="#1C1A15" stroke="#332E25" stroke-width="1.5" filter="url(#soft)"/>
+      <rect x="-24" y="-24" width="48" height="48" rx="7" fill="none" stroke="#000000" stroke-opacity=".28"/>
+      <use href="#candle"/>
+    </g>
+
+    <!-- high top -->
+    <g id="htop">
+      <circle r="40" fill="#181510" filter="url(#soft)"/>
+      <circle cx="-7" cy="-9" r="29" fill="#0E0D0B" stroke="#28231B" stroke-width="1.2"/>
+      <use href="#candle" x="-7" y="-9"/>
+    </g>
+
+    <!-- cream barrel chair · opening faces UP by default, rotate to aim -->
+    <g id="chairC">
+      <circle r="25.5" fill="none" stroke="#A99C85" stroke-width="1" opacity=".55"/>
+      <circle r="21" fill="#CDC0A9" stroke="#E9DFCC" stroke-width="9" stroke-dasharray="108 24" transform="rotate(-57)"/>
+      <circle r="11.5" fill="#C2B398"/>
+    </g>
+
+    <!-- tan barrel chair -->
+    <g id="chairT">
+      <circle r="25.5" fill="none" stroke="#7A5E3C" stroke-width="1" opacity=".55"/>
+      <circle r="21" fill="#8B6A44" stroke="#BD9059" stroke-width="9" stroke-dasharray="108 24" transform="rotate(-57)"/>
+      <circle r="11.5" fill="#7C5D3B"/>
+    </g>
+
+    <!-- potted plant -->
+    <g id="plant">
+      <circle r="8.5" cy="7" fill="#12100D"/>
+      <circle cx="-7" cy="-2" r="9" fill="#3C5430"/>
+      <circle cx="6" cy="-6" r="8.5" fill="#4E6B39"/>
+      <circle cx="1" cy="5" r="8" fill="#324829"/>
+      <circle cx="8" cy="3" r="6.5" fill="#426032"/>
+      <circle cx="-2" cy="-11" r="6" fill="#5B7C44"/>
+      <circle cx="-11" cy="6" r="5" fill="#466335"/>
+      <circle cx="4" cy="-1" r="2" fill="#6F9251" opacity=".8"/>
+    </g>
+
+    <!-- planter box with string lights (310 wide) -->
+    <g id="planter">
+      <rect width="310" height="46" rx="9" fill="#141210" stroke="#2A2620" stroke-width="1.5"/>
+      <circle cx="22"  cy="21" r="15" fill="#3C5430"/>
+      <circle cx="54"  cy="24" r="13" fill="#4E6B39"/>
+      <circle cx="88"  cy="20" r="16" fill="#324829"/>
+      <circle cx="122" cy="23" r="13" fill="#5B7C44"/>
+      <circle cx="156" cy="20" r="15" fill="#3C5430"/>
+      <circle cx="190" cy="24" r="13" fill="#4E6B39"/>
+      <circle cx="224" cy="20" r="16" fill="#324829"/>
+      <circle cx="258" cy="23" r="13" fill="#5B7C44"/>
+      <circle cx="289" cy="21" r="13" fill="#3C5430"/>
+      <circle cx="38"  cy="36" r="2" fill="#FFD494" filter="url(#fGlow)"/>
+      <circle cx="102" cy="37" r="2" fill="#FFD494" filter="url(#fGlow)"/>
+      <circle cx="166" cy="36" r="2" fill="#FFD494" filter="url(#fGlow)"/>
+      <circle cx="228" cy="37" r="2" fill="#FFD494" filter="url(#fGlow)"/>
+      <circle cx="284" cy="36" r="2" fill="#FFD494" filter="url(#fGlow)"/>
+    </g>
+  </defs>
+
+  <!-- ======================= BACKGROUND ======================= -->
+  <rect width="1000" height="1904" fill="url(#bgGrad)"/>
+
+  <!-- ======================= HEADER ======================= -->
+  <g id="logo">
+    <!-- brushstroke swirl -->
+    <g transform="translate(368,104)" fill="none" stroke-linecap="round">
+      <path d="M -58,12 C -66,-28 -18,-56 22,-42 C 56,-30 64,4 38,22 C 16,37 -14,28 -14,4 C -14,-14 8,-22 20,-12"
+            stroke="#A8593A" stroke-width="9"/>
+      <path d="M -50,20 C -30,34 6,36 30,26" stroke="#C07A50" stroke-width="6" opacity=".85"/>
+    </g>
+    <!-- sparkle -->
+    <path d="M452,74 l3.5,9 9,3.5 -9,3.5 -3.5,9 -3.5,-9 -9,-3.5 9,-3.5 Z" fill="#C99A4F"/>
+    <text x="568" y="118" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif"
+          font-size="60" font-weight="600" letter-spacing="2" fill="#B58A4E">Celestia</text>
+    <text x="568" y="150" text-anchor="middle" font-family="'Montserrat',sans-serif"
+          font-size="13" font-weight="500" letter-spacing="7" fill="#8A6B45">AT TERRACE</text>
+  </g>
+
+  <text x="500" y="200" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="19" font-weight="600" letter-spacing="5" fill="#B0684A">VIP TABLE MAP</text>
+  <text x="500" y="234" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="17" font-weight="600" letter-spacing="4" fill="#26221E">TOM ENZY&#160;&#160;|&#160;&#160;JUNE 25</text>
+
+  <!-- ======================= GLASS RAILING ======================= -->
+  <line x1="352" y1="264" x2="425" y2="264" stroke="#6B665E" stroke-width="1"/>
+  <line x1="575" y1="264" x2="648" y2="264" stroke="#6B665E" stroke-width="1"/>
+  <text x="500" y="269" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="12" font-weight="600" letter-spacing="3" fill="#45413A">GLASS RAILING</text>
+
+  <g id="railL">
+    <rect x="88" y="244" width="254" height="5" fill="#2B2925"/>
+    <rect x="92" y="249" width="246" height="49" fill="#C6CDC7" opacity=".32" stroke="#4A4741" stroke-width="1.5"/>
+    <line x1="153" y1="249" x2="153" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+    <line x1="215" y1="249" x2="215" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+    <line x1="277" y1="249" x2="277" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+  </g>
+  <g id="railR">
+    <rect x="658" y="244" width="254" height="5" fill="#2B2925"/>
+    <rect x="662" y="249" width="246" height="49" fill="#C6CDC7" opacity=".32" stroke="#4A4741" stroke-width="1.5"/>
+    <line x1="723" y1="249" x2="723" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+    <line x1="785" y1="249" x2="785" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+    <line x1="847" y1="249" x2="847" y2="298" stroke="#4A4741" stroke-width="1" opacity=".6"/>
+  </g>
+  <use href="#plant" transform="translate(110,306) scale(1.15)"/>
+  <use href="#plant" transform="translate(890,306) scale(1.15)"/>
+
+  <!-- ======================= DJ BOOTH ======================= -->
+  <g id="djbooth">
+    <use href="#plant" transform="translate(332,302) scale(.95)"/>
+    <use href="#plant" transform="translate(668,302) scale(.95)"/>
+
+    <!-- speakers -->
+    <rect x="334" y="318" width="22" height="72" rx="4" fill="#121110" stroke="#2A2722" stroke-width="1"/>
+    <circle cx="345" cy="338" r="7" fill="#1E1C18" stroke="#3A362F" stroke-width="1"/>
+    <circle cx="345" cy="371" r="9" fill="#1E1C18" stroke="#3A362F" stroke-width="1"/>
+    <rect x="644" y="318" width="22" height="72" rx="4" fill="#121110" stroke="#2A2722" stroke-width="1"/>
+    <circle cx="655" cy="338" r="7" fill="#1E1C18" stroke="#3A362F" stroke-width="1"/>
+    <circle cx="655" cy="371" r="9" fill="#1E1C18" stroke="#3A362F" stroke-width="1"/>
+
+    <!-- deck -->
+    <rect x="358" y="306" width="284" height="92" rx="14" fill="#161411" stroke="#2A2722" stroke-width="1.5" filter="url(#soft)"/>
+
+    <!-- CDJ left -->
+    <g transform="translate(424,352)">
+      <rect x="-40" y="-36" width="80" height="72" rx="8" fill="#201E1A" stroke="#33302A" stroke-width="1"/>
+      <circle r="23" fill="#0C0B0A" stroke="#3C3831" stroke-width="2"/>
+      <circle r="14" fill="#14120F" stroke="#4A453C" stroke-width="1"/>
+      <circle r="4" fill="#555046"/>
+      <circle cx="-30" cy="26" r="2" fill="#5A554B"/>
+      <circle cx="-22" cy="26" r="2" fill="#5A554B"/>
+      <circle cx="30" cy="-26" r="2" fill="#5A554B"/>
+      <circle cx="30" cy="26" r="3" fill="#6B5E3F"/>
+    </g>
+    <!-- mixer -->
+    <g transform="translate(500,352)">
+      <rect x="-34" y="-34" width="68" height="68" rx="6" fill="#1B1916" stroke="#33302A" stroke-width="1"/>
+      <rect x="-21" y="-4" width="4" height="30" rx="2" fill="#0C0B0A"/>
+      <rect x="-2"  y="-4" width="4" height="30" rx="2" fill="#0C0B0A"/>
+      <rect x="17"  y="-4" width="4" height="30" rx="2" fill="#0C0B0A"/>
+      <rect x="-23" y="6" width="8" height="4" rx="1.5" fill="#4E4941"/>
+      <rect x="-4"  y="12" width="8" height="4" rx="1.5" fill="#4E4941"/>
+      <rect x="15"  y="2" width="8" height="4" rx="1.5" fill="#4E4941"/>
+      <circle cx="-19" cy="-24" r="3.5" fill="#4E4941"/>
+      <circle cx="0"   cy="-24" r="3.5" fill="#4E4941"/>
+      <circle cx="19"  cy="-24" r="3.5" fill="#4E4941"/>
+      <circle cx="-19" cy="-13" r="3.5" fill="#4E4941"/>
+      <circle cx="0"   cy="-13" r="3.5" fill="#4E4941"/>
+      <circle cx="19"  cy="-13" r="3.5" fill="#4E4941"/>
+    </g>
+    <!-- CDJ right -->
+    <g transform="translate(576,352)">
+      <rect x="-40" y="-36" width="80" height="72" rx="8" fill="#201E1A" stroke="#33302A" stroke-width="1"/>
+      <circle r="23" fill="#0C0B0A" stroke="#3C3831" stroke-width="2"/>
+      <circle r="14" fill="#14120F" stroke="#4A453C" stroke-width="1"/>
+      <circle r="4" fill="#555046"/>
+      <circle cx="-30" cy="26" r="2" fill="#5A554B"/>
+      <circle cx="-22" cy="26" r="2" fill="#5A554B"/>
+      <circle cx="30" cy="-26" r="2" fill="#5A554B"/>
+      <circle cx="30" cy="26" r="3" fill="#6B5E3F"/>
+    </g>
+
+    <!-- curved apron -->
+    <path d="M372,402 Q500,436 628,402 L628,446 Q500,480 372,446 Z" fill="#0D0C0A" stroke="#262420" stroke-width="1"/>
+    <text x="500" y="438" text-anchor="middle" font-family="'Montserrat',sans-serif"
+          font-size="16" font-weight="600" letter-spacing="5" fill="#E8DFCE">DJ BOOTH</text>
+  </g>
+
+  <!-- ======================= DB1 ======================= -->
+  <g class="zone" data-id="DB1">
+    <rect class="trim" x="122" y="302" width="220" height="238" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <!-- L sectional: top arm + left arm -->
+    <path d="M136,316 h192 v52 h-138 v158 h-54 Z" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="136" y="316" width="192" height="10" fill="#171512"/>
+    <rect x="136" y="316" width="10" height="210" fill="#171512"/>
+    <line x1="200" y1="318" x2="200" y2="366" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="264" y1="318" x2="264" y2="366" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="138" y1="422" x2="188" y2="422" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="138" y1="474" x2="188" y2="474" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#ctable" transform="translate(247,452)"/>
+    <use href="#chairC" transform="translate(300,478) rotate(315)"/>
+    <!-- plaque -->
+    <rect class="plaque" x="16" y="352" width="96" height="80" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="64" y="384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">DB1</text>
+    <text x="64" y="406" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8-12 PAX</text>
+    <text x="64" y="423" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$2,500 MIN</text>
+  </g>
+
+  <!-- ======================= DB2 ======================= -->
+  <g class="zone" data-id="DB2">
+    <rect class="trim" x="658" y="302" width="220" height="238" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <!-- L sectional: top arm + right arm -->
+    <path d="M672,316 h192 v210 h-54 v-158 h-138 Z" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="672" y="316" width="192" height="10" fill="#171512"/>
+    <rect x="854" y="316" width="10" height="210" fill="#171512"/>
+    <line x1="736" y1="318" x2="736" y2="366" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="800" y1="318" x2="800" y2="366" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="812" y1="422" x2="862" y2="422" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="812" y1="474" x2="862" y2="474" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#ctable" transform="translate(753,452)"/>
+    <use href="#chairC" transform="translate(700,478) rotate(45)"/>
+    <!-- plaque -->
+    <rect class="plaque" x="888" y="352" width="96" height="80" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="936" y="384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">DB2</text>
+    <text x="936" y="406" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8-12 PAX</text>
+    <text x="936" y="423" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$2,500 MIN</text>
+  </g>
+
+  <!-- ======================= PLANTER DIVIDER ======================= -->
+  <line x1="368" y1="586" x2="388" y2="586" stroke="#7A7368" stroke-width="1"/>
+  <line x1="612" y1="586" x2="632" y2="586" stroke="#7A7368" stroke-width="1"/>
+  <text x="500" y="591" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="12.5" font-weight="600" letter-spacing="2.5" fill="#45413A">PLANTER / TREE DIVIDER</text>
+  <use href="#planter" transform="translate(80,602)"/>
+  <use href="#planter" transform="translate(610,602)"/>
+
+  <!-- ======================= PREMIER CANOPY AREA ======================= -->
+  <rect x="55" y="668" width="852" height="548" rx="14" fill="none"
+        stroke="#B98F5C" stroke-width="1.5" stroke-dasharray="7 7" opacity=".8"/>
+  <text x="935" y="890" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#B0684A">PREMIER</text>
+  <text x="935" y="912" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#B0684A">CANOPY</text>
+  <text x="935" y="934" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#B0684A">AREA</text>
+
+  <!-- dance floor corridor -->
+  <path d="M500,706 l-7,13 h14 Z" fill="#B0684A"/>
+  <line x1="500" y1="719" x2="500" y2="874" stroke="#B0684A" stroke-width="2"/>
+  <text x="500" y="906" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#B0684A">GENERAL</text>
+  <text x="500" y="934" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#B0684A">ADMISSION</text>
+  <text x="500" y="962" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#B0684A">DANCE FLOOR</text>
+  <line x1="500" y1="990" x2="500" y2="1150" stroke="#B0684A" stroke-width="2"/>
+  <path d="M500,1163 l-7,-13 h14 Z" fill="#B0684A"/>
+
+  <!-- ======================= M1 ======================= -->
+  <g class="zone" data-id="M1">
+    <rect class="trim" x="125" y="690" width="228" height="232" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <rect x="140" y="704" width="56" height="204" rx="8" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="140" y="704" width="12" height="204" rx="6" fill="#171512"/>
+    <line x1="154" y1="772" x2="194" y2="772" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="154" y1="840" x2="194" y2="840" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#plant" transform="translate(322,712)"/>
+    <use href="#ctable" transform="translate(252,806)"/>
+    <use href="#chairC" transform="translate(312,762) rotate(270)"/>
+    <use href="#chairC" transform="translate(312,852) rotate(270)"/>
+    <rect class="plaque" x="16" y="764" width="96" height="78" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="64" y="795" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">M1</text>
+    <text x="64" y="817" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8 PAX</text>
+    <text x="64" y="834" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$1,500 MIN</text>
+  </g>
+
+  <!-- ======================= M2 ======================= -->
+  <g class="zone" data-id="M2">
+    <rect class="trim" x="647" y="690" width="228" height="232" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <rect x="662" y="704" width="198" height="56" rx="8" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="662" y="704" width="198" height="12" rx="6" fill="#171512"/>
+    <line x1="712" y1="718" x2="712" y2="758" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="762" y1="718" x2="762" y2="758" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="812" y1="718" x2="812" y2="758" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#plant" transform="translate(682,782)"/>
+    <use href="#ctable" transform="translate(768,846)"/>
+    <use href="#chairC" transform="translate(706,846) rotate(90)"/>
+    <use href="#chairC" transform="translate(830,846) rotate(270)"/>
+    <rect class="plaque" x="888" y="764" width="96" height="78" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="936" y="795" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">M2</text>
+    <text x="936" y="817" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8 PAX</text>
+    <text x="936" y="834" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$1,500 MIN</text>
+  </g>
+
+  <!-- ======================= E1 ======================= -->
+  <g class="zone" data-id="E1">
+    <rect class="trim" x="125" y="940" width="228" height="232" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <rect x="140" y="954" width="56" height="204" rx="8" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="140" y="954" width="12" height="204" rx="6" fill="#171512"/>
+    <line x1="154" y1="1022" x2="194" y2="1022" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="154" y1="1090" x2="194" y2="1090" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#plant" transform="translate(322,962)"/>
+    <use href="#ctable" transform="translate(252,1056)"/>
+    <use href="#chairC" transform="translate(312,1012) rotate(270)"/>
+    <use href="#chairC" transform="translate(312,1102) rotate(270)"/>
+    <rect class="plaque" x="16" y="1014" width="96" height="78" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="64" y="1045" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">E1</text>
+    <text x="64" y="1067" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8 PAX</text>
+    <text x="64" y="1084" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$1,000 MIN</text>
+  </g>
+
+  <!-- ======================= E2 ======================= -->
+  <g class="zone" data-id="E2">
+    <rect class="trim" x="647" y="940" width="228" height="232" rx="20"
+          fill="#DCD2C3" stroke="#CFA867" stroke-width="2.5" filter="url(#gGlow)"/>
+    <rect x="662" y="954" width="198" height="56" rx="8" fill="#201E1B" filter="url(#soft)"/>
+    <rect x="662" y="954" width="198" height="12" rx="6" fill="#171512"/>
+    <line x1="712" y1="968" x2="712" y2="1008" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="762" y1="968" x2="762" y2="1008" stroke="#322F2A" stroke-width="1.5"/>
+    <line x1="812" y1="968" x2="812" y2="1008" stroke="#322F2A" stroke-width="1.5"/>
+    <use href="#plant" transform="translate(682,1032)"/>
+    <use href="#ctable" transform="translate(768,1096)"/>
+    <use href="#chairC" transform="translate(706,1096) rotate(90)"/>
+    <use href="#chairC" transform="translate(830,1096) rotate(270)"/>
+    <rect class="plaque" x="888" y="1014" width="96" height="78" rx="9" fill="#F0EADF" stroke="#C9B692" stroke-width="1.5"/>
+    <text x="936" y="1045" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="20" font-weight="700" fill="#26221E">E2</text>
+    <text x="936" y="1067" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">8 PAX</text>
+    <text x="936" y="1084" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11" font-weight="500" letter-spacing="1" fill="#4A443C">$1,000 MIN</text>
+  </g>
+
+  <!-- canopy entrance -->
+  <path d="M330,1194 l14,-7 v14 Z" fill="#45413A"/>
+  <line x1="344" y1="1194" x2="380" y2="1194" stroke="#45413A" stroke-width="1.5"/>
+  <text x="500" y="1199" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="13" font-weight="600" letter-spacing="3" fill="#45413A">CANOPY ENTRANCE</text>
+  <line x1="620" y1="1194" x2="656" y2="1194" stroke="#45413A" stroke-width="1.5"/>
+  <path d="M670,1194 l-14,-7 v14 Z" fill="#45413A"/>
+
+  <!-- ======================= HIGH TOPS ======================= -->
+  <g class="zone" data-id="HT1">
+    <rect x="190" y="1238" width="110" height="172" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <circle class="ring" cx="245" cy="1290" r="50" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#htop" transform="translate(245,1290)"/>
+    <text x="245" y="1362" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">HT1</text>
+    <text x="245" y="1384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">5 PAX</text>
+    <text x="245" y="1402" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$600 MIN</text>
+  </g>
+  <g class="zone" data-id="HT2">
+    <rect x="350" y="1238" width="110" height="172" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <circle class="ring" cx="405" cy="1290" r="50" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#htop" transform="translate(405,1290)"/>
+    <text x="405" y="1362" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">HT2</text>
+    <text x="405" y="1384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">5 PAX</text>
+    <text x="405" y="1402" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$600 MIN</text>
+  </g>
+  <g class="zone" data-id="HT3">
+    <rect x="510" y="1238" width="110" height="172" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <circle class="ring" cx="565" cy="1290" r="50" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#htop" transform="translate(565,1290)"/>
+    <text x="565" y="1362" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">HT3</text>
+    <text x="565" y="1384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">5 PAX</text>
+    <text x="565" y="1402" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$600 MIN</text>
+  </g>
+  <g class="zone" data-id="HT4">
+    <rect x="670" y="1238" width="110" height="172" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <circle class="ring" cx="725" cy="1290" r="50" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#htop" transform="translate(725,1290)"/>
+    <text x="725" y="1362" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">HT4</text>
+    <text x="725" y="1384" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">5 PAX</text>
+    <text x="725" y="1402" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$600 MIN</text>
+  </g>
+
+  <!-- ======================= GA OPEN TERRACE ======================= -->
+  <line x1="300" y1="1428" x2="352" y2="1428" stroke="#4A443C" stroke-width="1"/>
+  <line x1="648" y1="1428" x2="700" y2="1428" stroke="#4A443C" stroke-width="1"/>
+  <text x="500" y="1433" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#26221E">GENERAL ADMISSION</text>
+  <text x="500" y="1458" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#26221E">OPEN TERRACE</text>
+
+  <!-- banquette -->
+  <rect x="150" y="1482" width="700" height="16" rx="6" fill="#14120F"/>
+  <rect x="150" y="1494" width="700" height="40" rx="8" fill="#201E1B" filter="url(#soft)"/>
+  <line x1="237" y1="1496" x2="237" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="324" y1="1496" x2="324" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="411" y1="1496" x2="411" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="498" y1="1496" x2="498" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="585" y1="1496" x2="585" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="672" y1="1496" x2="672" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <line x1="759" y1="1496" x2="759" y2="1532" stroke="#322F2A" stroke-width="1.5"/>
+  <use href="#plant" transform="translate(146,1490) scale(1.15)"/>
+  <use href="#plant" transform="translate(854,1490) scale(1.15)"/>
+
+  <!-- ======================= BACKSIDE TABLES ======================= -->
+  <!-- NOTE: original flyer shows BT3 as "5 PAX" but the legend defines backside tables
+       as 3 PAX — normalized to 3 here. Change the text below if the venue really
+       seats 5 at BT3. -->
+  <g class="zone" data-id="BT1">
+    <rect x="187" y="1548" width="116" height="216" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <rect class="ring" x="187" y="1552" width="116" height="130" rx="14" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#stable" transform="translate(245,1592)"/>
+    <use href="#chairT" transform="translate(219,1650)"/>
+    <use href="#chairT" transform="translate(271,1650)"/>
+    <text x="245" y="1714" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">BT1</text>
+    <text x="245" y="1736" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">3 PAX</text>
+    <text x="245" y="1754" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$400 MIN</text>
+  </g>
+  <g class="zone" data-id="BT2">
+    <rect x="347" y="1548" width="116" height="216" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <rect class="ring" x="347" y="1552" width="116" height="130" rx="14" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#stable" transform="translate(405,1592)"/>
+    <use href="#chairT" transform="translate(379,1650)"/>
+    <use href="#chairT" transform="translate(431,1650)"/>
+    <text x="405" y="1714" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">BT2</text>
+    <text x="405" y="1736" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">3 PAX</text>
+    <text x="405" y="1754" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$400 MIN</text>
+  </g>
+  <g class="zone" data-id="BT3">
+    <rect x="507" y="1548" width="116" height="216" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <rect class="ring" x="507" y="1552" width="116" height="130" rx="14" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#stable" transform="translate(565,1592)"/>
+    <use href="#chairT" transform="translate(539,1650)"/>
+    <use href="#chairT" transform="translate(591,1650)"/>
+    <text x="565" y="1714" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">BT3</text>
+    <text x="565" y="1736" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">3 PAX</text>
+    <text x="565" y="1754" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$400 MIN</text>
+  </g>
+  <g class="zone" data-id="BT4">
+    <rect x="667" y="1548" width="116" height="216" fill="#ffffff" opacity="0" pointer-events="all"/>
+    <rect class="ring" x="667" y="1552" width="116" height="130" rx="14" fill="none" stroke="#CFA867" stroke-width="2" opacity="0"/>
+    <use href="#stable" transform="translate(725,1592)"/>
+    <use href="#chairT" transform="translate(699,1650)"/>
+    <use href="#chairT" transform="translate(751,1650)"/>
+    <text x="725" y="1714" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="18" font-weight="700" fill="#26221E">BT4</text>
+    <text x="725" y="1736" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">3 PAX</text>
+    <text x="725" y="1754" text-anchor="middle" font-family="'Montserrat',sans-serif" font-size="11.5" font-weight="500" letter-spacing="1" fill="#4A443C">$400 MIN</text>
+  </g>
+
+  <!-- ======================= LEGEND ======================= -->
+  <rect x="35" y="1782" width="930" height="84" rx="12" fill="#EDE6DA" stroke="#C9B692" stroke-width="1.5"/>
+  <line x1="232" y1="1794" x2="232" y2="1854" stroke="#C9B692" stroke-width="1"/>
+  <line x1="426" y1="1794" x2="426" y2="1854" stroke="#C9B692" stroke-width="1"/>
+  <line x1="632" y1="1794" x2="632" y2="1854" stroke="#C9B692" stroke-width="1"/>
+  <line x1="802" y1="1794" x2="802" y2="1854" stroke="#C9B692" stroke-width="1"/>
+
+  <rect x="52" y="1798" width="20" height="20" rx="3" fill="#1A1815"/>
+  <text x="82" y="1808" font-family="'Montserrat',sans-serif" font-size="10.5" font-weight="700" fill="#26221E">DJ BOOTH TABLES</text>
+  <text x="82" y="1826" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">8-12 PAX&#160;&#160;|&#160;&#160;$2,500 MIN</text>
+  <text x="82" y="1842" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">L-SHAPED SECTIONAL</text>
+
+  <rect x="246" y="1798" width="20" height="20" rx="3" fill="#4A3E30"/>
+  <text x="276" y="1808" font-family="'Montserrat',sans-serif" font-size="10.5" font-weight="700" fill="#26221E">CANOPY MIDDLE TABLES</text>
+  <text x="276" y="1826" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">8 PAX&#160;&#160;|&#160;&#160;$1,500 MIN</text>
+  <text x="276" y="1842" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">1 COUCH + 2 CHAIRS</text>
+
+  <rect x="440" y="1798" width="20" height="20" rx="3" fill="#BCAE97"/>
+  <text x="470" y="1808" font-family="'Montserrat',sans-serif" font-size="10.5" font-weight="700" fill="#26221E">CANOPY END TABLES</text>
+  <text x="470" y="1826" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">8 PAX&#160;&#160;|&#160;&#160;$1,000 MIN</text>
+  <text x="470" y="1842" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">1 COUCH + 2 CHAIRS</text>
+
+  <circle cx="656" cy="1816" r="10" fill="#131110"/>
+  <text x="676" y="1812" font-family="'Montserrat',sans-serif" font-size="10.5" font-weight="700" fill="#26221E">HIGH TOP TABLES</text>
+  <text x="676" y="1830" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">5 PAX&#160;&#160;|&#160;&#160;$600 MIN</text>
+
+  <rect x="814" y="1806" width="20" height="20" rx="3" fill="#0E0D0B"/>
+  <text x="842" y="1812" font-family="'Montserrat',sans-serif" font-size="10.5" font-weight="700" fill="#26221E">BACKSIDE TABLES</text>
+  <text x="842" y="1830" font-family="'Montserrat',sans-serif" font-size="10" font-weight="500" fill="#4A443C">3 PAX&#160;&#160;|&#160;&#160;$400 MIN</text>
+
+  <!-- ======================= FOOTER ======================= -->
+  <text x="500" y="1892" text-anchor="middle" font-family="'Montserrat',sans-serif"
+        font-size="11.5" font-weight="600" letter-spacing="2" fill="#B0684A">MINIMUM SPEND IS FOOD &amp; BEVERAGE&#160;&#160;&#160;|&#160;&#160;&#160;TAX &amp; GRATUITY NOT INCLUDED&#160;&#160;&#160;|&#160;&#160;&#160;21+ EVENT</text>
+
+</svg>
+</div>
+
+<!-- ======================= BOOKING SHEET ======================= -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-top">
+    <div>
+      <p class="sheet-type" id="sType"></p>
+      <h2 class="sheet-name" id="sName"></h2>
+      <p class="sheet-meta" id="sMeta"></p>
+    </div>
+    <button class="x" id="sClose" aria-label="Close">&times;</button>
+  </div>
+  <p class="sheet-desc" id="sDesc"></p>
+  <div class="sheet-actions">
+    <button class="btn-gold" id="sRequest">Request this table</button>
+    <button class="btn-ghost" id="sBrowse">Keep browsing</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- table data ---------------- */
+  var TABLES = {
+    DB1: { label:'DB1', type:'DJ Booth Table',      pax:'8\u201312 guests', min:'$2,500 minimum',
+           desc:'L-shaped black sectional at the glass railing, directly beside the DJ booth \u2014 the closest seats to the artist.' },
+    DB2: { label:'DB2', type:'DJ Booth Table',      pax:'8\u201312 guests', min:'$2,500 minimum',
+           desc:'L-shaped black sectional at the glass railing, directly beside the DJ booth \u2014 the closest seats to the artist.' },
+    M1:  { label:'M1',  type:'Canopy Middle Table', pax:'8 guests',         min:'$1,500 minimum',
+           desc:'One couch and two lounge chairs under the premier canopy, first row off the planter divider with a straight line to the booth.' },
+    M2:  { label:'M2',  type:'Canopy Middle Table', pax:'8 guests',         min:'$1,500 minimum',
+           desc:'One couch and two lounge chairs under the premier canopy, first row off the planter divider with a straight line to the booth.' },
+    E1:  { label:'E1',  type:'Canopy End Table',    pax:'8 guests',         min:'$1,000 minimum',
+           desc:'One couch and two lounge chairs at the canopy-entrance end of the premier area \u2014 same setup as the middle tables, easier in-and-out.' },
+    E2:  { label:'E2',  type:'Canopy End Table',    pax:'8 guests',         min:'$1,000 minimum',
+           desc:'One couch and two lounge chairs at the canopy-entrance end of the premier area \u2014 same setup as the middle tables, easier in-and-out.' },
+    HT1: { label:'HT1', type:'High Top Table',      pax:'5 guests',         min:'$600 minimum',
+           desc:'Standing cocktail table on the open terrace, just outside the canopy entrance \u2014 in the middle of the energy.' },
+    HT2: { label:'HT2', type:'High Top Table',      pax:'5 guests',         min:'$600 minimum',
+           desc:'Standing cocktail table on the open terrace, just outside the canopy entrance \u2014 in the middle of the energy.' },
+    HT3: { label:'HT3', type:'High Top Table',      pax:'5 guests',         min:'$600 minimum',
+           desc:'Standing cocktail table on the open terrace, just outside the canopy entrance \u2014 in the middle of the energy.' },
+    HT4: { label:'HT4', type:'High Top Table',      pax:'5 guests',         min:'$600 minimum',
+           desc:'Standing cocktail table on the open terrace, just outside the canopy entrance \u2014 in the middle of the energy.' },
+    BT1: { label:'BT1', type:'Backside Table',      pax:'3 guests',         min:'$400 minimum',
+           desc:'Banquette seating with two lounge chairs along the back wall of the open terrace \u2014 the low-key seat with a view of the whole floor.' },
+    BT2: { label:'BT2', type:'Backside Table',      pax:'3 guests',         min:'$400 minimum',
+           desc:'Banquette seating with two lounge chairs along the back wall of the open terrace \u2014 the low-key seat with a view of the whole floor.' },
+    BT3: { label:'BT3', type:'Backside Table',      pax:'3 guests',         min:'$400 minimum',
+           desc:'Banquette seating with two lounge chairs along the back wall of the open terrace \u2014 the low-key seat with a view of the whole floor.' },
+    BT4: { label:'BT4', type:'Backside Table',      pax:'3 guests',         min:'$400 minimum',
+           desc:'Banquette seating with two lounge chairs along the back wall of the open terrace \u2014 the low-key seat with a view of the whole floor.' }
+  };
+
+  /* Mark tables as sold by id, e.g. ['M1','HT3'] */
+  var SOLD_OUT = [];
+
+  /* ---------------- elements ---------------- */
+  var sheet   = document.getElementById('sheet');
+  var sType   = document.getElementById('sType');
+  var sName   = document.getElementById('sName');
+  var sMeta   = document.getElementById('sMeta');
+  var sDesc   = document.getElementById('sDesc');
+  var toast   = document.getElementById('toast');
+  var zones   = document.querySelectorAll('.zone');
+  var params  = new URLSearchParams(window.location.search);
+  var EMBED   = params.get('embed') === '1';
+  var ORIGIN  = window.location.origin;
+  var current = null;
+  var toastTimer = null;
+
+  if(EMBED){
+    if(sheet) sheet.hidden = true;
+    var h = document.querySelector('.hint');
+    if(h) h.textContent = 'Tap any table to select it';
+  }
+
+  function clearSel(){
+    zones.forEach(function(z){ z.classList.remove('sel'); });
+  }
+
+  function openSheet(id, zoneEl){
+    var t = TABLES[id];
+    if(!t) return;
+    clearSel();
+    zoneEl.classList.add('sel');
+    current = id;
+    sType.textContent = t.type;
+    sName.textContent = t.label;
+    sMeta.textContent = t.pax + ' \u00B7 ' + t.min;
+    sDesc.textContent = t.desc;
+    sheet.hidden = false;
+  }
+
+  function closeSheet(){
+    sheet.hidden = true;
+    clearSel();
+    current = null;
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.hidden = true; }, 3200);
+  }
+
+  zones.forEach(function(z){
+    z.addEventListener('click', function(){
+      var id = z.getAttribute('data-id');
+      if(EMBED){
+        if(!id) return;
+        clearSel();
+        z.classList.add('sel');
+        current = id;
+        if(window.parent && window.parent !== window){
+          window.parent.postMessage({
+            type: 'celestia-map-select',
+            sectionId: String(id).toLowerCase()
+          }, ORIGIN);
+        }
+        return;
+      }
+      if(current === id){ closeSheet(); return; }
+      openSheet(id, z);
+    });
+  });
+
+  document.getElementById('sClose').addEventListener('click', closeSheet);
+  document.getElementById('sBrowse').addEventListener('click', closeSheet);
+  document.getElementById('sRequest').addEventListener('click', function(){
+    if(!current) return;
+    if(EMBED){
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({
+          type: 'celestia-map-request',
+          sectionId: String(current).toLowerCase()
+        }, ORIGIN);
+      }
+      return;
+    }
+    showToast('Request received for ' + current + ' \u2014 the venue will text you to confirm.');
+    closeSheet();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSheet();
+  });
+
+  /* ---------------- sold-out rendering ---------------- */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  SOLD_OUT.forEach(function(id){
+    zones.forEach(function(z){
+      if(z.getAttribute('data-id') !== id) return;
+      z.classList.add('sold');
+      var box = z.getBBox();
+      var cx = box.x + box.width / 2;
+      var cy = box.y + box.height / 2;
+      var stamp = document.createElementNS(SVG_NS, 'text');
+      stamp.setAttribute('x', cx);
+      stamp.setAttribute('y', cy);
+      stamp.setAttribute('text-anchor', 'middle');
+      stamp.setAttribute('transform', 'rotate(-14 ' + cx + ' ' + cy + ')');
+      stamp.setAttribute('font-family', "'Montserrat',sans-serif");
+      stamp.setAttribute('font-size', '26');
+      stamp.setAttribute('font-weight', '800');
+      stamp.setAttribute('letter-spacing', '4');
+      stamp.setAttribute('fill', '#7E2F22');
+      stamp.textContent = 'SOLD';
+      z.appendChild(stamp);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
