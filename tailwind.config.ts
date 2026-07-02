@@ -5,13 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Core palette — warm near-black club interior with champagne accents
-        night: "#0c0907",
-        espresso: "#171009",
-        walnut: "#241708",
-        champagne: "#d8b471",
-        cream: "#f2e9da",
-        smoke: "#a89c8a",
+        // Core palette — Celestia editorial dark with warm bronze highlights
+        night: "#090604",
+        espresso: "#130d08",
+        walnut: "#22160c",
+        champagne: "#caa062",
+        cream: "#efe4d2",
+        smoke: "#9b8b74",
         // Booking category colors
         diamond: "#63c5f7",
         prestige: "#84cd6e",
@@ -19,8 +19,8 @@ const config: Config = {
         sold: "#e88a8a",
       },
       fontFamily: {
-        display: ["Marcellus", "Georgia", "serif"],
-        body: ["Jost", "system-ui", "sans-serif"],
+        display: ["Cormorant Garamond", "Georgia", "serif"],
+        body: ["Manrope", "system-ui", "sans-serif"],
       },
       boxShadow: {
         glow: "0 0 24px rgba(216, 180, 113, 0.25)",

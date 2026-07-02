@@ -2,12 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-0: #090604;
+  --bg-1: #140d08;
+  --bg-2: #22160c;
+  --gold-soft: rgba(202, 160, 98, 0.18);
+}
+
 html,
 body {
   height: 100%;
-  background: #0c0907;
-  color: #f2e9da;
+  background:
+    radial-gradient(115% 72% at 50% -14%, var(--gold-soft), transparent 58%),
+    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+  color: #efe4d2;
   overscroll-behavior: none;
+}
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.18;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+main,
+main > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.intro-lock {
+  overflow: hidden;
 }
 
 /* Respect users who prefer reduced motion */

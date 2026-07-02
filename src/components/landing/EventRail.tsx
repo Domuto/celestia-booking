@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { events, type VenueEvent } from "@/data/events";
+
+const INTRO_KEY = "celestia_intro_seen_v1";
 
 /** The four-point star used as the venue mark throughout the app. */
 function Mark({ className, stroke }: { className?: string; stroke?: string }) {
@@ -61,7 +64,7 @@ function EventCard({ event, index }: { event: VenueEvent; index: number }) {
     <Link
       href={`/e/${event.id}`}
       aria-label={`Open bookings for ${event.name}`}
-      className="group relative aspect-[3/4] w-[clamp(240px,74vw,320px)] shrink-0 snap-center overflow-hidden rounded-[34px] border-[6px] bg-[#0b0b0b] shadow-[0_18px_50px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-out hover:scale-[1.02] active:scale-[0.98] md:snap-start"
+      className="group relative aspect-[3/4] w-[clamp(240px,74vw,320px)] shrink-0 snap-center overflow-hidden rounded-[34px] border-[5px] bg-[#090806] shadow-[0_18px_50px_rgba(0,0,0,0.62)] transition-transform duration-300 ease-out hover:scale-[1.02] hover:shadow-[0_18px_58px_rgba(0,0,0,0.72),0_0_30px_rgba(202,160,98,0.16)] active:scale-[0.98] md:snap-start"
       style={{ borderColor: event.accent, ["--accent" as string]: event.accent }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,8 +90,72 @@ function EventCard({ event, index }: { event: VenueEvent; index: number }) {
 }
 
 export function EventRail() {
+  const [introVisible, setIntroVisible] = useState(false);
+  const [introFading, setIntroFading] = useState(false);
+
+  useEffect(() => {
+    const seen = window.localStorage.getItem(INTRO_KEY) === "1";
+    if (seen) return;
+
+    setIntroVisible(true);
+    document.body.classList.add("intro-lock");
+
+    const autoClose = window.setTimeout(() => {
+      dismissIntro();
+    }, 2600);
+
+    return () => {
+      window.clearTimeout(autoClose);
+      document.body.classList.remove("intro-lock");
+    };
+  }, []);
+
+  const dismissIntro = () => {
+    setIntroFading(true);
+    window.localStorage.setItem(INTRO_KEY, "1");
+    window.setTimeout(() => {
+      setIntroVisible(false);
+      setIntroFading(false);
+      document.body.classList.remove("intro-lock");
+    }, 650);
+  };
+
   return (
-    <div className="flex min-h-[100dvh] flex-col overflow-y-auto overflow-x-hidden bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(233,182,77,0.10),transparent_60%)]">
+    <div className="flex min-h-[100dvh] flex-col overflow-y-auto overflow-x-hidden bg-[radial-gradient(120%_80%_at_50%_-10%,rgba(202,160,98,0.14),transparent_60%)]">
+      {introVisible && (
+        <div
+          className={[
+            "fixed inset-0 z-[120] overflow-hidden bg-black transition-opacity duration-700",
+            introFading ? "opacity-0" : "opacity-100",
+          ].join(" ")}
+        >
+          <video
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onCanPlay={(e) => {
+              e.currentTarget.playbackRate = 1.22;
+            }}
+            onEnded={dismissIntro}
+          >
+            <source src="/celestia-intro.mp4" type="video/mp4" />
+          </video>
+
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.3)_44%,rgba(0,0,0,0.72)_100%)]" />
+
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-8">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/celestia-logo.png"
+              alt="Celestia"
+              className="w-[min(78vw,420px)] object-contain opacity-95 drop-shadow-[0_8px_22px_rgba(0,0,0,0.7)]"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Brand */}
       <div className="flex flex-col items-center gap-2.5 px-5 pb-2 pt-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -118,7 +185,7 @@ export function EventRail() {
           </div>
         </div>
 
-        <div className="order-1 mt-6 px-6 pb-3.5 font-body text-xs uppercase tracking-[0.2em] text-smoke md:order-1 md:mt-0">
+        <div className="order-1 mt-6 px-6 pb-3.5 font-body text-xs font-medium uppercase tracking-[0.26em] text-cream/72 md:order-1 md:mt-0">
           Upcoming nights
         </div>
         <div className="order-2 flex snap-x snap-mandatory gap-[18px] overflow-x-auto px-6 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:order-2">
