@@ -102,7 +102,7 @@ export function EventRail() {
       {/* Rail */}
       <div className="mt-6 flex flex-col pb-16">
         {/* Matterport scan */}
-        <div className="order-1 px-4 md:order-3 md:mt-6 md:px-6">
+        <div className="order-3 px-4 md:order-3 md:mt-6 md:px-6">
           <div className="mx-auto w-full max-w-[980px] overflow-hidden rounded-2xl border border-white/15 bg-espresso/55 shadow-[0_18px_44px_rgba(0,0,0,0.32)] backdrop-blur-sm">
             <div className="aspect-[16/9] w-full">
               <iframe
@@ -112,6 +112,7 @@ export function EventRail() {
                 allow="autoplay; fullscreen; xr-spatial-tracking"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
+                sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
               />
             </div>
           </div>
